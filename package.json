@@ -1,0 +1,60 @@
+{
+  "name": "ts6-overlay",
+  "productName": "TS6 Overlay",
+  "version": "1.0.0",
+  "description": "Voice-Overlay für TeamSpeak 6 (wie das Discord-Overlay)",
+  "main": "src/main/main.js",
+  "author": "Dominik Wuttke",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "test": "node test/run-tests.js",
+    "screenshots": "xvfb-run -a electron . --no-sandbox --screenshots",
+    "dist": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "de.wuttke.tsoverlay",
+    "productName": "TS6 Overlay",
+    "copyright": "Dominik Wuttke",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/icon.png",
+      "assets/tray.png",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false,
+      "artifactName": "TS6-Overlay-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "TS6-Overlay-${version}-portable.${ext}"
+    }
+  }
+}

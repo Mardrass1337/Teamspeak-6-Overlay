@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; script-src 'self'">
+<title>TS6 Overlay – Einstellungen</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<h1>TS6 Overlay <small id="ver"></small></h1>
+
+<section id="statusbox" class="status">
+  <div class="dot" id="dot"></div>
+  <div><b id="stTitle">…</b><div id="stText" class="muted"></div></div>
+</section>
+
+<section>
+  <h2>Darstellung</h2>
+  <label class="slider">Größe <output id="scaleOut"></output>
+    <input type="range" id="scale" min="50" max="300" step="5"></label>
+  <label class="slider">Deckkraft <output id="opacityOut"></output>
+    <input type="range" id="opacity" min="10" max="100" step="5"></label>
+  <label class="check"><input type="checkbox" id="onlySpeakers"> Nur Sprecher anzeigen <span class="muted">(wie „Nur sprechende Nutzer“ bei Discord)</span></label>
+  <label class="check"><input type="checkbox" id="showNames"> Namen anzeigen</label>
+  <label class="check"><input type="checkbox" id="showAvatars"> Avatare anzeigen <span class="muted">(sonst farbiger Buchstabe)</span></label>
+  <label class="check"><input type="checkbox" id="showChannelName"> Kanalname oben anzeigen</label>
+  <label class="check"><input type="checkbox" id="showSelf"> Mich selbst anzeigen</label>
+  <label class="check"><input type="checkbox" id="overlayVisible"> Overlay einblenden</label>
+</section>
+
+<section>
+  <h2>Position</h2>
+  <div class="grid">
+    <button data-preset="top-left">↖ Oben links</button>
+    <button data-preset="top-right">↗ Oben rechts</button>
+    <button data-preset="bottom-left">↙ Unten links</button>
+    <button data-preset="bottom-right">↘ Unten rechts</button>
+  </div>
+  <button id="editBtn" class="primary">Bearbeitungsmodus: Overlay mit der Maus verschieben</button>
+  <label class="row2">Monitor <select id="displayId"></select></label>
+  <label class="slider">Abstand zum Rand (Ecken) <output id="marginOut"></output>
+    <input type="range" id="margin" min="0" max="200" step="2"></label>
+  <div class="muted" id="posInfo"></div>
+</section>
+
+<section>
+  <h2>Tastenkürzel <span class="muted">(Feld anklicken, dann Tasten drücken)</span></h2>
+  <label class="row2">Bearbeitungsmodus <input class="hk" id="hotkeyEdit" readonly></label>
+  <label class="row2">Overlay ein-/ausblenden <input class="hk" id="hotkeyToggle" readonly></label>
+  <label class="row2">Nur Sprecher umschalten <input class="hk" id="hotkeyOnlySpeakers" readonly></label>
+  <div class="muted">Entf/Rück = Kürzel löschen. Ein rotes Feld bedeutet: Kürzel ist schon von einem anderen Programm belegt.</div>
+</section>
+
+<section>
+  <h2>System</h2>
+  <label class="check"><input type="checkbox" id="startWithWindows"> Mit Windows starten</label>
+  <label class="row2">TeamSpeak-Port <input type="number" id="port" min="1" max="65535"></label>
+  <label class="check"><input type="checkbox" id="demo"> Demo-Modus <span class="muted">(Fake-Nutzer, kein TeamSpeak nötig)</span></label>
+  <button id="forgetKey">Freigabe zurücksetzen (neu in TS6 bestätigen)</button>
+  <button id="quit" class="danger">Overlay beenden</button>
+</section>
+
+<p class="muted foot">Funktioniert über Spielen im Fenster- oder rahmenlosen Fenstermodus (Borderless). Im exklusiven Vollbild kann kein Overlay darüber liegen.</p>
+<script src="settings.js"></script>
+</body>
+</html>

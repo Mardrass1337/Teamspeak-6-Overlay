@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 18px 22px 30px; background: #1e1f22; color: #dbdee1; font: 14px/1.4 "Segoe UI", "Noto Sans", Arial, sans-serif; user-select: none; }
+h1 { font-size: 20px; margin: 0 0 14px; color: #fff; } h1 small { font-size: 12px; color: #80848e; font-weight: 400; }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #b5bac1; margin: 0 0 10px; }
+section { background: #2b2d31; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+.muted { color: #80848e; font-size: 12px; font-weight: 400; }
+.foot { margin-top: 6px; }
+.status { display: flex; gap: 12px; align-items: center; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: #80848e; flex: none; }
+.dot.ok { background: #23a55a; box-shadow: 0 0 8px #23a55a; } .dot.warn { background: #f0b232; } .dot.err { background: #f23f43; }
+label.check { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; }
+label.slider { display: block; margin-bottom: 10px; } label.slider output { float: right; color: #fff; font-weight: 600; }
+input[type=range] { width: 100%; margin-top: 6px; accent-color: #5865f2; }
+input[type=checkbox] { width: 16px; height: 16px; accent-color: #5865f2; }
+.row2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; }
+input[type=number], select, .hk { background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; padding: 6px 8px; font: inherit; min-width: 190px; }
+.hk { text-align: center; cursor: pointer; } .hk:focus { border-color: #5865f2; outline: none; background: #2a2c4a; } .hk.err { border-color: #f23f43; color: #f23f43; }
+button { background: #4e5058; color: #fff; border: 0; border-radius: 4px; padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { background: #6d6f78; }
+button.primary { background: #5865f2; width: 100%; margin: 4px 0 10px; } button.primary:hover { background: #4752c4; }
+button.danger { background: #da373c; } button.danger:hover { background: #a12828; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.grid button.active { background: #5865f2; }
+section > button { margin: 6px 8px 0 0; }

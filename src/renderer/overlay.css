@@ -1,0 +1,65 @@
+:root { --opacity: 1; --accent: #23a55a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none;
+  font-family: "gg sans", "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif; }
+
+/* Alles zusammen in einer Box; Innenabstand, damit das Leuchten nicht abgeschnitten wird */
+#wrap { position: absolute; left: 0; top: 0; display: inline-block; padding: 12px; min-width: 0;
+  opacity: var(--opacity); white-space: nowrap; }
+body.edit #wrap { min-width: 270px; cursor: move; outline: 2px dashed rgba(88,101,242,.95); outline-offset: -2px;
+  background: rgba(88,101,242,.18); border-radius: 8px; opacity: max(var(--opacity), .85); }
+
+#editbar { font-size: 11px; line-height: 1.35; color: #fff; background: #5865f2; border-radius: 4px; padding: 5px 8px;
+  margin-bottom: 8px; white-space: normal; max-width: 270px; font-weight: 600; }
+
+#header { display: flex; align-items: center; gap: 6px; color: #fff; font-size: 13px; font-weight: 700; margin: 0 0 8px 2px;
+  text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+#header .hicon { width: 16px; height: 16px; fill: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
+#channel { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+
+#list { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+
+.row { display: flex; align-items: center; gap: 8px; height: 32px; transition: opacity .2s ease, transform .2s ease; }
+.row.enter { animation: rowin .18s ease-out; }
+.row.leaving { opacity: 0; transform: translateX(-8px); }
+@keyframes rowin { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+.avatar { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #5865f2; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+  box-shadow: 0 0 0 0 rgba(35,165,90,0); transition: box-shadow .12s ease;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.row.talking .avatar { box-shadow: 0 0 0 1px rgba(0,0,0,.65), 0 0 0 4px var(--accent), 0 0 12px 5px rgba(35,165,90,.6); }
+.row.away .avatar, .row.away .name { opacity: .55; }
+
+.name { background: rgba(0,0,0,.62); color: #fff; font-size: 14px; font-weight: 600; line-height: 20px; padding: 2px 8px; border-radius: 4px;
+  max-width: 230px; overflow: hidden; text-overflow: ellipsis; text-shadow: none; }
+.row.talking .name { background: rgba(0,0,0,.78); }
+
+.icons { display: flex; gap: 3px; align-items: center; }
+.ico { width: 20px; height: 20px; color: #f23f43; filter: drop-shadow(0 1px 2px rgba(0,0,0,.9)); flex: none; }
+.ico * { stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.ico .f { fill: currentColor; }
+
+/* Ohne Namen: Icons als Abzeichen unten rechts am Avatar */
+body.nonames .icons { position: absolute; right: -5px; bottom: -4px; background: rgba(0,0,0,.75); border-radius: 10px; padding: 1px 2px; gap: 0; }
+body.nonames .ico { width: 13px; height: 13px; }
+body.nonames .row { gap: 0; }
+body.nonames .avatar { position: relative; }
+.icons-wrap { position: relative; display: contents; }
+
+#chip { margin-top: 8px; font-size: 12px; font-weight: 600; color: #fff; background: rgba(0,0,0,.72); border-left: 3px solid #f0b232;
+  padding: 5px 8px; border-radius: 4px; white-space: normal; max-width: 270px; line-height: 1.35; }
+#chip.err { border-left-color: #f23f43; }
+
+/* Nur für Screenshots: fiktives Spiel-Bild im Hintergrund */
+#stage { display: none; }
+body.shot #stage { display: block; position: fixed; inset: 0; z-index: -1;
+  background:
+   radial-gradient(ellipse at 70% 20%, rgba(255,214,140,.95) 0, rgba(255,160,80,.55) 14%, rgba(0,0,0,0) 40%),
+   linear-gradient(180deg, #284b7a 0%, #6d8fb5 45%, #c9a56a 62%, #3b4a2b 63%, #1f2a18 100%); }
+body.shot #stage::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 0 55%, rgba(20,24,20,.85) 55% 56%, transparent 56%),
+              repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 2px, transparent 2px 40px); }
+body.shot.right #wrap { left: auto; right: 24px; top: 24px; }
+body.shot #wrap { left: 24px; top: 20px; }
