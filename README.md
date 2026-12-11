@@ -1,27 +1,37 @@
 # TS6 Overlay – Sprecher-Anzeige für TeamSpeak 6 (wie das Discord-Overlay)
 
 Zeigt dir mitten im Spiel, **wer in deinem TeamSpeak-Kanal ist und wer gerade spricht** – mit Avatar-Kreis, grünem Sprech-Ring und Stumm-/Taub-Symbolen, genau wie das Overlay von Discord.
-Größe, Position und Durchsichtigkeit stellst du selbst ein. Alles ist auf Deutsch.
+Größe, Position und Durchsichtigkeit stellst du selbst ein. Alles ist auf Deutsch. Für Windows 10/11 (64 Bit).
 
 ![Overlay über einem Spiel](screenshots/01-overlay-demo.png)
 
-## Installation (Windows 10/11, 64 Bit)
+## ⬇️ Download
 
-**Variante A – Installer (empfohlen, startet in 1–2 Sekunden):** `TS6-Overlay-Setup-1.0.1.exe` doppelklicken. Installiert einmalig nach `%LOCALAPPDATA%\Programs\…` (kein Admin nötig), legt Desktop- und Startmenü-Verknüpfung an und startet das Overlay. Deinstallieren: Windows-Einstellungen → Apps.
+**[Neueste Version herunterladen (Releases)](https://github.com/Mardrass1337/Teamspeak-6-Overlay/releases/latest)**
 
-**Variante B – ZIP (zum Weitergeben an Freunde):** `TS6-Overlay-1.0.1-win-x64.zip` **komplett entpacken** (nicht aus dem ZIP heraus starten!), z. B. nach `C:\Apps\`, dann im Ordner `TS6 Overlay.exe` starten. Kein Installieren, kein Entpacken bei jedem Start.
+| Datei | Für wen? |
+|---|---|
+| **`TS6-Overlay-Setup-1.0.1.exe`** | **Empfohlen.** Installer, startet in 1–2 Sekunden, keine Admin-Rechte nötig. |
+| `TS6-Overlay-1.0.1-win-x64.zip` | Ohne Installation, z. B. zum Weitergeben an Freunde. |
 
-Windows meldet beim ersten Mal evtl. „Der Computer wurde durch Windows geschützt“ (die App ist nicht digital signiert): **„Weitere Informationen“ → „Trotzdem ausführen“**.
+**Installer:** `TS6-Overlay-Setup-1.0.1.exe` doppelklicken. Installiert einmalig nach `%LOCALAPPDATA%\Programs\…`, legt Desktop- und Startmenü-Verknüpfung an und startet das Overlay. Deinstallieren: Windows-Einstellungen → Apps.
+
+**ZIP:** `TS6-Overlay-1.0.1-win-x64.zip` **komplett entpacken** (nicht aus dem ZIP heraus starten!), z. B. nach `C:\Apps\`, dann im Ordner `TS6 Overlay.exe` starten.
+
+> ⚠️ Windows meldet beim ersten Mal evtl. „Der Computer wurde durch Windows geschützt“ (die App ist nicht digital signiert): **„Weitere Informationen“ → „Trotzdem ausführen“**.
 
 > Die alte „portable.exe“ (1.0.0) gibt es nicht mehr: Sie hat sich bei jedem Start erst in den Temp-Ordner entpackt (langsam, Virenscanner prüft alles) und auf manchen PCs blieben die Fenster leer.
 
-**Variante C – aus dem Quellcode** (braucht [Node.js](https://nodejs.org) 20 oder neuer):
+<details>
+<summary><b>Aus dem Quellcode starten/bauen</b> (braucht Node.js 20 oder neuer)</summary>
+
 ```
 npm install
 npm start          # normal starten
 npm run demo       # Demo-Modus mit Fake-Nutzern (ohne TeamSpeak)
 npm run dist       # Windows-Installer + ZIP neu bauen (Ergebnis im Ordner dist/; auf Linux wird "wine" benötigt)
 ```
+</details>
 
 ## Erster Start – in TeamSpeak freigeben (einmalig)
 
@@ -44,6 +54,11 @@ Danach läuft das Programm im Hintergrund (Symbol im **Infobereich neben der Uhr
 | Nur Sprecher | Haken „Nur Sprecher anzeigen“ – es erscheinen nur die, die gerade sprechen (kurzes Nachleuchten) |
 | Weitere Haken | Namen, Avatare, Kanalname, „mich selbst“ ein/aus. Ohne Namen bleiben nur die Kreise |
 | Mit Windows starten | Haken in den Einstellungen |
+
+<p>
+<img src="screenshots/05-bearbeitungsmodus.png" alt="Bearbeitungsmodus" width="60%">
+<img src="screenshots/07-einstellungen.png" alt="Einstellungsfenster" width="30%">
+</p>
 
 ### Bearbeitungsmodus (Overlay verschieben)
 Im Normalbetrieb ist das Overlay **klick-durchlässig** (Mausklicks gehen ins Spiel). Zum Anpassen:
@@ -84,6 +99,9 @@ Auch Spiele mit Anti-Cheat, die fremde Fenster blockieren, können Probleme mach
 
 ## Für Neugierige
 - Technik: Electron (Chromium) – transparentes, immer-oben-Fenster; Daten kommen live über die offizielle TS6-Schnittstelle „Remote Apps“ (WebSocket `127.0.0.1:5899`). Es werden keine Daten ins Internet gesendet (Avatare werden nur von TeamSpeaks eigenen Servern geladen).
-- Protokoll und Quellen: `docs/PROTOKOLL.md`
+- Protokoll und Quellen: [`docs/PROTOKOLL.md`](docs/PROTOKOLL.md)
 - Tests: `npm test` (Zustandslogik, Einstellungen, Verbindung gegen einen Mock-TS6-Server). Mock zum Ausprobieren: `node test/mock-cli.js`.
 - Screenshots neu erzeugen: `npm run screenshots` (Linux mit xvfb).
+
+## Lizenz
+[MIT](LICENSE) – nicht mit TeamSpeak (TeamSpeak Systems GmbH) oder Discord verbunden.

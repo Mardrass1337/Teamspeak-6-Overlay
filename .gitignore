@@ -2,3 +2,6 @@ node_modules/
 dist/
 research/
 release/
+*.log
+.env
+.env.*
