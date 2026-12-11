@@ -4,7 +4,7 @@
   "version": "1.0.1",
   "description": "Voice-Overlay für TeamSpeak 6 (wie das Discord-Overlay)",
   "main": "src/main/main.js",
-  "author": "Dominik Wuttke",
+  "author": "Mardrass1337",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -23,7 +23,7 @@
   "build": {
     "appId": "de.wuttke.tsoverlay",
     "productName": "TS6 Overlay",
-    "copyright": "Dominik Wuttke",
+    "copyright": "Mardrass1337",
     "directories": {
       "output": "dist"
     },

@@ -4,7 +4,7 @@
 Das ist die einzige Client-Schnittstelle, die TS6 offiziell anbietet (die alte ClientQuery auf Port 25639 gibt es in TS6 nicht mehr nachweisbar – TS6 hat bisher keine Plugin-/ClientQuery-Unterstützung).
 
 ## Quellen
-1. **Offizielle Doku**, liegt im TS6-Client-Download unter `docs/Remote Apps.md` (Kopie: `TS6-Remote-Apps-offiziell.md`, geprüft mit Client 6.0.0-beta5.2).
+1. **Offizielle Doku**, liegt im TS6-Client-Download unter `docs/Remote Apps.md` (geprüft mit Client 6.0.0-beta5.2).
    Wichtig daraus: Port 5899 (einstellbar/abschaltbar), Auth-Nachricht, API-Key wird nach Freigabe geliefert und beim nächsten Mal wieder mitgeschickt, **die `identifier` darf nur Buchstaben a–z und Punkte enthalten**, Events kommen danach automatisch.
 2. TeamSpeak-Forum „TeamSpeak Remote Apps": https://community.teamspeak.com/t/teamspeak-remote-apps/23250
    (Beispiel-Auth-Antwort; Hinweis: Wenn der Client beim Verbinden schon auf einem Server ist, steht alles in der Auth-Antwort, sonst kommen die Daten als Einzel-Events.)
