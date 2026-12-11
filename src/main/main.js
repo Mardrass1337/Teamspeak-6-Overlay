@@ -2,7 +2,7 @@
 const path = require('path');
 const fs = require('fs');
 const {
-  app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, screen, nativeImage, safeStorage,
+  app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, screen, nativeImage, safeStorage, shell,
 } = require('electron');
 
 const ARGS = process.argv.slice(2);
@@ -16,7 +16,33 @@ if (SHOTS) app.setPath('userData', path.join(require('os').tmpdir(), 'ts6-overla
 const dataArg = ARGS.find((a) => a.startsWith('--data-dir='));
 if (dataArg) app.setPath('userData', dataArg.slice('--data-dir='.length));
 
+const { pathToFileURL } = require('url');
+const log = require('./log');
+log.init(app.getPath('userData'));
+process.on('uncaughtException', (e) => log.error('uncaughtException', e));
+process.on('unhandledRejection', (e) => log.error('unhandledRejection', e));
+
+// Grafik-Kompatibilitätsmodus: muss VOR app.ready gesetzt werden -> Einstellung direkt aus der Datei lesen
+function earlyCompat() {
+  if (ARGS.includes('--compat') || ARGS.includes('--disable-gpu') || process.env.TS6_COMPAT === '1') return true;
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings.json'), 'utf8'));
+    return raw.compatMode === true;
+  } catch (e) { return false; }
+}
+const COMPAT = earlyCompat();
+if (COMPAT) {
+  app.disableHardwareAcceleration();
+  app.commandLine.appendSwitch('disable-gpu');
+  app.commandLine.appendSwitch('disable-gpu-compositing');
+}
+log.info('=== TS6 Overlay startet ===', 'Version', app.getVersion(), '| Electron', process.versions.electron, '| Chromium', process.versions.chrome);
+log.info('System', process.platform, process.arch, require('os').release(), '| Kompatibilitätsmodus:', COMPAT ? 'AN' : 'aus');
+log.info('Pfade: exe =', process.execPath, '| app =', app.getAppPath(), '| userData =', app.getPath('userData'), '| temp =', app.getPath('temp'));
+log.info('Argumente:', ARGS.join(' ') || '(keine)');
+
 const { Settings } = require('./settings');
+const { isBlank } = require('./blank');
 const { Ts6Client } = require('./ts6client');
 const { Demo } = require('./demo');
 
@@ -75,7 +101,85 @@ function broadcast() {
   updateTrayMenu();
 }
 
+// ---------- Diagnose & automatische Umschaltung ----------
+let relaunching = false;
+function relaunchApp(why) {
+  if (relaunching) return;
+  relaunching = true;
+  log.warn('Neustart:', why);
+  app.relaunch();
+  app.isQuitting = true;
+  setTimeout(() => app.exit(0), 200);
+}
+
+function setCompat(on, auto, why) {
+  settings.set({ compatMode: !!on, compatAutoTried: auto ? true : settings.get('compatAutoTried') });
+  log.warn('Kompatibilitätsmodus', on ? 'EIN' : 'AUS', auto ? '(automatisch)' : '(manuell)', why || '');
+  relaunchApp('Kompatibilitätsmodus geändert');
+}
+
+function autoCompat(reason) {
+  if (COMPAT) { log.error('Problem trotz Kompatibilitätsmodus:', reason); return; }
+  if (settings && settings.get('compatAutoTried')) { log.error('Problem (automatische Umschaltung schon versucht):', reason); return; }
+  log.error('Grafikproblem erkannt -> schalte Kompatibilitätsmodus ein:', reason);
+  setCompat(true, true, reason);
+}
+
+function levelOf(l) { return typeof l === 'number' ? ['verbose', 'info', 'warning', 'error'][l] || 'info' : String(l); }
+
+app.on('web-contents-created', (_e, wc) => {
+  const tag = () => { try { return (wc.getURL() || '').split('/').slice(-1)[0] || 'leer'; } catch (e) { return '?'; } };
+  wc.on('did-start-loading', () => log.info('[renderer]', tag(), 'lädt …'));
+  wc.on('dom-ready', () => log.info('[renderer]', tag(), 'dom-ready'));
+  wc.on('did-finish-load', () => log.info('[renderer]', tag(), 'fertig geladen'));
+  wc.on('did-fail-load', (_ev, code, desc, url, isMain) => log.error('[renderer] did-fail-load', code, desc, url, isMain ? '(Hauptframe)' : '(Unterframe)'));
+  wc.on('preload-error', (_ev, p, err) => log.error('[renderer] preload-error', p, err));
+  wc.on('unresponsive', () => log.warn('[renderer] reagiert nicht', tag()));
+  wc.on('responsive', () => log.info('[renderer] reagiert wieder', tag()));
+  wc.on('console-message', (a, b, c, d, f) => {
+    // neue Electron-Versionen: (event) mit Details; alte: (event, level, message, line, source)
+    const ev = (a && a.message !== undefined) ? a : { level: b, message: c, lineNumber: d, sourceId: f };
+    const lv = levelOf(ev.level);
+    if (lv === 'error' || lv === 'warning') log.warn('[renderer-console]', lv, ev.message, '(' + (ev.sourceId || '') + ':' + (ev.lineNumber || 0) + ')');
+  });
+});
+app.on('render-process-gone', (_e, wc, details) => {
+  log.error('[renderer] render-process-gone', details.reason, 'exitCode', details.exitCode);
+  if (['crashed', 'oom', 'launch-failed', 'integrity-failure'].includes(details.reason)) autoCompat('Renderer-Prozess beendet: ' + details.reason);
+});
+app.on('child-process-gone', (_e, details) => {
+  log.error('[prozess] child-process-gone', details.type, details.reason, 'exitCode', details.exitCode, details.name || '');
+  if (details.type === 'GPU' && ['crashed', 'launch-failed', 'abnormal-exit', 'integrity-failure'].includes(details.reason)) autoCompat('GPU-Prozess: ' + details.reason);
+});
+
+// Leeres Fenster erkennen (z. B. kaputter Grafiktreiber): Fenster fotografieren; nur eine Farbe = leer
+async function checkBlank(win, label, attempt = 1) {
+  try {
+    if (!win || win.isDestroyed() || !win.isVisible() || win.isMinimized()) return;
+    const img = await win.webContents.capturePage();
+    const { w, h } = { w: img.getSize().width, h: img.getSize().height };
+    const r = process.env.TS6_FORCE_BLANK === '1' ? { blank: true, colors: 1 } : isBlank(img.toBitmap(), w, h);
+    log.info('[leer-check]', label, 'Versuch', attempt, '| Größe', w + 'x' + h, '| Farben', r.colors, '|', r.blank ? 'LEER' : 'ok');
+    if (r.blank) {
+      if (attempt < 3) {
+        // Fenster ggf. verdeckt/ohne Fokus? -> nach vorne holen und noch einmal prüfen
+        try { win.moveTop(); win.focus(); } catch (e) { /* egal */ }
+        setTimeout(() => checkBlank(win, label, attempt + 1), 4000);
+      }
+      else autoCompat(label + ' bleibt leer (nur eine Farbe)');
+    }
+  } catch (e) { log.warn('[leer-check] Fehler', e); }
+}
+
 // ---------- Overlay-Fenster ----------
+// Seite per echter file://-URL laden (Sonderzeichen wie ä, #, % oder Leerzeichen im Pfad werden korrekt kodiert)
+function loadPage(win, name) {
+  const file = path.join(ROOT, 'src', 'renderer', name);
+  const url = pathToFileURL(file).href;
+  log.info('[renderer] lade', url);
+  win.loadURL(url).catch((e) => log.error('[renderer] loadURL fehlgeschlagen', name, e));
+}
+
 function createOverlay() {
   overlayWin = new BrowserWindow({
     width: 300, height: 100, x: 40, y: 40,
@@ -87,7 +191,7 @@ function createOverlay() {
   overlayWin.setAlwaysOnTop(true, 'screen-saver');
   overlayWin.setIgnoreMouseEvents(true);
   overlayWin.setMenu(null);
-  overlayWin.loadFile(path.join(ROOT, 'src', 'renderer', 'overlay.html'));
+  loadPage(overlayWin, 'overlay.html');
   overlayWin.webContents.on('did-finish-load', () => { applyZoom(); applyBounds(); updateOverlayVisibility(); });
   overlayWin.on('closed', () => { overlayWin = null; });
   // Spiele können sich "ganz nach oben" schieben -> regelmäßig wieder nach vorne holen
@@ -180,8 +284,11 @@ function openSettings() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   settingsWin.setMenu(null);
-  settingsWin.loadFile(path.join(ROOT, 'src', 'renderer', 'settings.html'));
-  settingsWin.once('ready-to-show', () => settingsWin.show());
+  loadPage(settingsWin, 'settings.html');
+  let shown = false;
+  const showIt = () => { if (shown || !settingsWin || settingsWin.isDestroyed()) return; shown = true; settingsWin.show(); log.info('[settings] Fenster angezeigt'); setTimeout(() => checkBlank(settingsWin, 'Einstellungsfenster'), 3000); };
+  settingsWin.once('ready-to-show', showIt);
+  setTimeout(showIt, 4000); // Notfall: auch zeigen, wenn ready-to-show nie kommt
   settingsWin.on('close', (e) => { if (!app.isQuitting) { e.preventDefault(); settingsWin.hide(); } });
 }
 
@@ -219,6 +326,8 @@ function updateTrayMenu() {
     ] },
     { type: 'separator' },
     { label: 'Einstellungen …', click: openSettings },
+    { label: 'Log-Datei öffnen', click: () => { const f = log.path(); if (f) shell.openPath(f).then((err) => err && log.error('Log öffnen:', err)); } },
+    { label: 'Grafik-Kompatibilitätsmodus (bei leerem Fenster)', type: 'checkbox', checked: settings.get('compatMode'), click: (i) => setCompat(i.checked, false, 'Tray-Menü') },
     { label: 'Demo-Modus', type: 'checkbox', checked: settings.get('demo'), click: (i) => applySettings({ demo: i.checked }) },
     { type: 'separator' },
     { label: 'Beenden', click: () => { app.isQuitting = true; app.quit(); } },
@@ -254,6 +363,7 @@ function applySettings(patch) {
   if ('port' in patch && n.port !== old.port) ts.setPort(n.port);
   if (['hotkeyEdit', 'hotkeyToggle', 'hotkeyOnlySpeakers'].some((k) => k in patch)) registerHotkeys();
   if ('startWithWindows' in patch) setAutostart(n.startWithWindows);
+  if ('compatMode' in patch && n.compatMode !== old.compatMode) setCompat(n.compatMode, false, 'Einstellungsfenster');
   if ('scale' in patch) applyZoom();
   applyBounds();
   updateOverlayVisibility();
@@ -300,6 +410,7 @@ function setupIpc() {
       case 'edit-off': setEditMode(false); break;
       case 'forget-key': setKey(''); if (!settings.get('demo')) ts._restart(0); broadcast(); break;
       case 'preset': applySettings({ anchor: arg }); break;
+      case 'open-log': { const f = log.path(); if (f) shell.openPath(f); break; }
       case 'quit': app.isQuitting = true; app.quit(); break;
       default: break;
     }
@@ -318,7 +429,15 @@ app.whenReady().then(async () => {
   demo = new Demo();
   ts = new Ts6Client({ port: settings.get('port'), getKey, setKey });
   ts.on('update', broadcast);
-  ts.on('status', broadcast);
+  ts.on('status', (st) => { log.info('[TS6] Status:', st, '(Port ' + ts.port + ')'); broadcast(); });
+  let lastSig = '';
+  ts.on('update', () => {
+    const v = ts.state.view();
+    const sig = `${v.hasServer}|${v.channelName}|${v.clients.length}`;
+    if (sig !== lastSig) { lastSig = sig; log.info('[TS6] Server:', v.hasServer, '| Kanal:', JSON.stringify(v.channelName), '| Nutzer im Kanal:', v.clients.length); }
+  });
+  log.info('Einstellungen geladen: Position', settings.get('anchor'), '| Größe', settings.get('scale'), '| Deckkraft', settings.get('opacity'), '| API-Key', settings.get('apiKey') ? 'vorhanden' : 'fehlt');
+  try { log.info('GPU-Status:', app.getGPUFeatureStatus()); app.getGPUInfo('basic').then((i) => log.info('GPU-Info:', i && i.gpuDevice ? i.gpuDevice.map((g) => `${g.vendorId}:${g.deviceId} ${g.driverVersion || ''}`) : i)).catch((e) => log.warn('GPU-Info fehlgeschlagen', e)); } catch (e) { log.warn('GPU-Status', e); }
   demo.on('update', broadcast);
   setupIpc();
 

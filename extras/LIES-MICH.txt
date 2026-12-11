@@ -1,0 +1,12 @@
+TS6 Overlay – Schnellstart
+==========================
+1. "TS6 Overlay.exe" doppelklicken (Windows-Warnung: "Weitere Informationen" -> "Trotzdem ausfuehren").
+2. In TeamSpeak 6: Einstellungen -> Remote Apps -> aktivieren, Anfrage "TS6 Overlay" zulassen.
+3. Symbol im Infobereich (neben der Uhr, evtl. hinter dem kleinen Pfeil ^): Linksklick = Einstellungen.
+
+Fenster leer / schwarz?
+  -> "TS6 Overlay (Kompatibilitaetsmodus).bat" starten, oder im Tray-Menue
+     "Grafik-Kompatibilitaetsmodus" anhaken.
+  -> Immer noch Problem? Tray-Menue -> "Log-Datei oeffnen" und die Datei schicken
+     (liegt in %APPDATA%\TS6 Overlay\ts6-overlay.log).
+Bearbeitungsmodus (Overlay verschieben): Strg+Umschalt+F9.

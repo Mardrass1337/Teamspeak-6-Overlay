@@ -7,17 +7,20 @@ Größe, Position und Durchsichtigkeit stellst du selbst ein. Alles ist auf Deut
 
 ## Installation (Windows 10/11, 64 Bit)
 
-**Variante A – einfach (empfohlen):** Datei `TS6-Overlay-1.0.0-portable.exe` irgendwohin legen (z. B. `C:\Apps\TS6-Overlay\`) und doppelklicken. Keine Installation nötig.
+**Variante A – Installer (empfohlen, startet in 1–2 Sekunden):** `TS6-Overlay-Setup-1.0.1.exe` doppelklicken. Installiert einmalig nach `%LOCALAPPDATA%\Programs\…` (kein Admin nötig), legt Desktop- und Startmenü-Verknüpfung an und startet das Overlay. Deinstallieren: Windows-Einstellungen → Apps.
+
+**Variante B – ZIP (zum Weitergeben an Freunde):** `TS6-Overlay-1.0.1-win-x64.zip` **komplett entpacken** (nicht aus dem ZIP heraus starten!), z. B. nach `C:\Apps\`, dann im Ordner `TS6 Overlay.exe` starten. Kein Installieren, kein Entpacken bei jedem Start.
+
 Windows meldet beim ersten Mal evtl. „Der Computer wurde durch Windows geschützt“ (die App ist nicht digital signiert): **„Weitere Informationen“ → „Trotzdem ausführen“**.
 
-**Variante B – ZIP:** `TS6-Overlay-1.0.0-x64.zip` entpacken und `TS6 Overlay.exe` starten.
+> Die alte „portable.exe“ (1.0.0) gibt es nicht mehr: Sie hat sich bei jedem Start erst in den Temp-Ordner entpackt (langsam, Virenscanner prüft alles) und auf manchen PCs blieben die Fenster leer.
 
 **Variante C – aus dem Quellcode** (braucht [Node.js](https://nodejs.org) 20 oder neuer):
 ```
 npm install
 npm start          # normal starten
 npm run demo       # Demo-Modus mit Fake-Nutzern (ohne TeamSpeak)
-npm run dist       # Windows-Programm neu bauen (Ergebnis im Ordner dist/)
+npm run dist       # Windows-Installer + ZIP neu bauen (Ergebnis im Ordner dist/; auf Linux wird "wine" benötigt)
 ```
 
 ## Erster Start – in TeamSpeak freigeben (einmalig)
@@ -74,6 +77,8 @@ Auch Spiele mit Anti-Cheat, die fremde Fenster blockieren, können Probleme mach
 | „Warte auf Freigabe“ | Anfrage „TS6 Overlay“ in TeamSpeak bestätigen |
 | „Freigabe abgelehnt“ | In TS6 unter Remote Apps zulassen; die App fragt alle 20 s neu |
 | Overlay leer | Du bist in TS6 mit keinem Server verbunden / „Overlay einblenden“ ist aus (Strg+Umschalt+F10) |
+| **Fenster leer / nur dunkelgrau / schwarz** | Meist ein Grafiktreiber-Problem auf diesem PC. Die App schaltet nach ca. 15 s von selbst in den **Kompatibilitätsmodus** (Software-Darstellung) und startet neu. Manuell: Tray-Symbol → Rechtsklick → **„Grafik-Kompatibilitätsmodus (bei leerem Fenster)“** anhaken, oder die Datei `TS6 Overlay (Kompatibilitaetsmodus).bat` im Programmordner starten. Im Kompatibilitätsmodus ist das Overlay etwas weniger flüssig. |
+| Irgendwas anderes klemmt | Tray-Symbol → Rechtsklick → **„Log-Datei öffnen“** und die Datei schicken (`%APPDATA%\TS6 Overlay\ts6-overlay.log`). Dort stehen Startpfade, Grafik-Info, Fehler der Fenster und der TeamSpeak-Verbindungsstatus. |
 | Tastenkürzel-Feld rot | Kürzel ist schon von einem anderen Programm belegt – anderes wählen |
 | Kein Avatar | Dann wird ein farbiger Buchstabe gezeigt (nur bei Nutzern mit myTeamSpeak-Avatar gibt es Bilder) |
 

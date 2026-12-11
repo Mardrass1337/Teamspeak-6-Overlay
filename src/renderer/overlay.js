@@ -12,8 +12,8 @@ const LINGER_MS = 1500;
 let state = null;
 let lingerTimer = null;
 
-const MIC = '<svg class="ico" viewBox="0 0 24 24"><rect class="f" x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path d="M4 4L20 20" style="stroke:#1e1f22;stroke-width:5"/><path d="M4 4L20 20"/></svg>';
-const PHONES = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect class="f" x="3" y="14" width="4" height="7" rx="1.5"/><rect class="f" x="17" y="14" width="4" height="7" rx="1.5"/><path d="M4 4L20 20" style="stroke:#1e1f22;stroke-width:5"/><path d="M4 4L20 20"/></svg>';
+const MIC = '<svg class="ico" viewBox="0 0 24 24"><rect class="f" x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="cut" d="M4 4L20 20"/><path d="M4 4L20 20"/></svg>';
+const PHONES = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect class="f" x="3" y="14" width="4" height="7" rx="1.5"/><rect class="f" x="17" y="14" width="4" height="7" rx="1.5"/><path class="cut" d="M4 4L20 20"/><path d="M4 4L20 20"/></svg>';
 
 function colorFor(name) {
   let h = 0;

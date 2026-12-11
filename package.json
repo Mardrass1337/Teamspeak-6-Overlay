@@ -1,7 +1,7 @@
 {
   "name": "ts6-overlay",
   "productName": "TS6 Overlay",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Voice-Overlay für TeamSpeak 6 (wie das Discord-Overlay)",
   "main": "src/main/main.js",
   "author": "Dominik Wuttke",
@@ -11,7 +11,7 @@
     "demo": "electron . --demo",
     "test": "node test/run-tests.js",
     "screenshots": "xvfb-run -a electron . --no-sandbox --screenshots",
-    "dist": "electron-builder --win --x64"
+    "dist": "electron-builder --win --x64 && node scripts/make-zip.js"
   },
   "dependencies": {
     "ws": "^8.18.0"
@@ -33,28 +33,42 @@
       "assets/tray.png",
       "package.json"
     ],
+    "extraFiles": [
+      {
+        "from": "extras",
+        "to": ".",
+        "filter": [
+          "*.bat",
+          "*.txt"
+        ]
+      }
+    ],
+    "electronLanguages": [
+      "de",
+      "en-US"
+    ],
     "asar": true,
     "win": {
       "target": [
         {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
+          "target": "nsis",
           "arch": [
             "x64"
           ]
         }
       ],
       "icon": "assets/icon.png",
-      "signAndEditExecutable": false,
-      "artifactName": "TS6-Overlay-${version}-${arch}.${ext}"
+      "signAndEditExecutable": true
     },
-    "portable": {
-      "artifactName": "TS6-Overlay-${version}-portable.${ext}"
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "TS6-Overlay-Setup-${version}.${ext}"
     }
   }
 }

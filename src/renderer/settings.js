@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 let state = null;
 let editingKey = null;
 
-const CHECKS = ['onlySpeakers', 'showNames', 'showAvatars', 'showChannelName', 'showSelf', 'overlayVisible', 'startWithWindows', 'demo'];
+const CHECKS = ['onlySpeakers', 'showNames', 'showAvatars', 'showChannelName', 'showSelf', 'overlayVisible', 'startWithWindows', 'demo', 'compatMode'];
 
 function pretty(a) { return (a || '—').replace('Control', 'Strg'); }
 
@@ -59,6 +59,7 @@ $('port').addEventListener('change', (e) => window.api.set({ port: Number(e.targ
 $('displayId').addEventListener('change', (e) => window.api.set({ displayId: Number(e.target.value), anchor: state.settings.anchor }));
 for (const b of document.querySelectorAll('[data-preset]')) b.addEventListener('click', () => window.api.action('preset', b.dataset.preset));
 $('editBtn').addEventListener('click', () => window.api.action('edit-toggle'));
+$('openLog').addEventListener('click', () => window.api.action('open-log'));
 $('forgetKey').addEventListener('click', () => window.api.action('forget-key'));
 $('quit').addEventListener('click', () => window.api.action('quit'));
 

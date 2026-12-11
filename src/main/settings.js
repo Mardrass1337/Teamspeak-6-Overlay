@@ -22,6 +22,8 @@ const DEFAULTS = {
   hotkeyOnlySpeakers: 'Control+Shift+F11',
   startWithWindows: false,
   demo: false,
+  compatMode: false,     // Grafik-Kompatibilitätsmodus (Software-Rendering)
+  compatAutoTried: false, // automatische Umschaltung wurde schon einmal versucht
   apiKey: '',
 };
 

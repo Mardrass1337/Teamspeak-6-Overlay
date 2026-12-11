@@ -107,6 +107,32 @@ async function until(fn, ms = 4000) { const t0 = Date.now(); while (Date.now() -
     assert.strictEqual(new Settings(dir).get('scale'), 1);
   });
 
+  console.log('Leer-Erkennung / Pfade');
+  await t('Einfarbiges Bild = leer, Bild mit Inhalt = ok', () => {
+    const { isBlank } = require('../src/main/blank');
+    const w = 200; const h = 100;
+    const solid = Buffer.alloc(w * h * 4, 0x22);
+    assert.strictEqual(isBlank(solid, w, h).blank, true);
+    const busy = Buffer.alloc(w * h * 4, 0x22);
+    for (let i = 0; i < w * h; i++) { const v = (i * 37) % 256; busy[i * 4] = v; busy[i * 4 + 1] = 255 - v; busy[i * 4 + 2] = (v * 3) % 256; }
+    assert.strictEqual(isBlank(busy, w, h).blank, false);
+    assert.strictEqual(isBlank(Buffer.alloc(0), 0, 0).blank, true);
+  });
+  await t('file://-URL mit Umlauten, #, % und Leerzeichen im Pfad', () => {
+    const { pathToFileURL, fileURLToPath } = require('url');
+    const p = 'C:\\Users\\Müller #1\\100% Test\\app.asar\\src\\renderer\\settings.html';
+    const u = pathToFileURL(path.posix.join('/tmp/Müller #1/100% Test', 'settings.html')).href;
+    assert.ok(!u.includes('#') && !/ /.test(u) && u.includes('%23') && u.includes('%25'), u);
+    assert.strictEqual(fileURLToPath(u), '/tmp/Müller #1/100% Test/settings.html');
+  });
+  await t('Log-Datei schreibt Zeilen', () => {
+    const log = require('../src/main/log');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ts6log-'));
+    log.init(dir); log.info('hallo'); log.error('fehler', new Error('x'));
+    const txt = fs.readFileSync(path.join(dir, 'ts6-overlay.log'), 'utf8');
+    assert.ok(/\[INFO\] hallo/.test(txt) && /\[ERROR\] fehler Error: x/.test(txt));
+  });
+
   console.log('Client gegen Mock-Server');
   const PORT = 15899;
   let key = '';
