@@ -107,5 +107,8 @@ Auch Spiele mit Anti-Cheat, die fremde Fenster blockieren, können Probleme mach
 - Tests: `npm test` (Zustandslogik, Einstellungen, Verbindung gegen einen Mock-TS6-Server). Mock zum Ausprobieren: `node test/mock-cli.js`.
 - Screenshots neu erzeugen: `npm run screenshots` (Linux mit xvfb).
 
+## Hinweis zu KI
+Dieses Projekt (Code, Dokumentation und Tests) entstand mit Unterstützung von KI.
+
 ## Lizenz
 [MIT](LICENSE) – nicht mit TeamSpeak (TeamSpeak Systems GmbH) oder Discord verbunden.

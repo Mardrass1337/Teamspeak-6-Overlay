@@ -122,5 +122,8 @@ npm run dist       # build Windows installer + ZIP (output in dist/; on Linux "w
 - Tests: `npm test` (state logic, settings, connection against a mock TS6 server). Mock to play with: `node test/mock-cli.js`.
 - Regenerate screenshots: `npm run screenshots` (Linux with xvfb).
 
+## Note on AI
+This project (code, documentation, and tests) was created with AI assistance.
+
 ## License
 [MIT](LICENSE) – not affiliated with TeamSpeak (TeamSpeak Systems GmbH) or Discord.
