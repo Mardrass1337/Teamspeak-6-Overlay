@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mardrass1337.github.io/Teamspeak-6-Overlay/sitemap.xml
